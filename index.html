@@ -23,7 +23,7 @@
       {
         "@context": "https://schema.org",
         "@type": ["LodgingBusiness", "VacationRental"],
-        "priceRange": "238–300 RON",
+        "priceRange": "238–368 RON",
         "checkinTime": "15:00",
         "checkoutTime": "12:00",
         "openingHoursSpecification": {
@@ -801,12 +801,12 @@
 
       <table class="price-table">
         <thead>
-          <tr><th scope="col">Guests</th><th scope="col">Price per night</th></tr>
+          <tr><th scope="col">Guests</th><th scope="col">Sunday–Thursday</th><th scope="col">Friday–Saturday</th></tr>
         </thead>
         <tbody id="priceRows"></tbody>
       </table>
       <p class="price-note">
-        Prices are for the whole apartment, the same on holidays. Babies aged 0–2 stay free;
+        Prices are per night for the whole apartment, the same on holidays. Babies aged 0–2 stay free;
         children over 2 pay the same as an adult.
       </p>
 
@@ -1173,11 +1173,11 @@
        Prices also appear in the hero, the sticky bar and the JSON-LD.
     ════════════════════════════════════════ */
     (function () {
-      // Price per night in lei for 2 guests, the same every night.
-      const PRICE = 250;
+      // Price per night in lei for 2 guests; weekend = Friday and Saturday nights.
+      const PRICE = { weekday: 250, weekend: 307 };
       // Percent of that price for each number of guests.
       const GUEST_PERCENT = { 1: 95, 2: 100, 3: 115, 4: 120 };
-      const nightly = guests => Math.round(PRICE * GUEST_PERCENT[guests] / 100);
+      const nightly = (kind, guests) => Math.round(PRICE[kind] * GUEST_PERCENT[guests] / 100);
       const guestText = n => n === 1 ? '1 guest' : n + ' guests';
       const MONTHS_AHEAD = 12;
       const STALE_HOURS = 36;
@@ -1195,7 +1195,8 @@
       const firstMonth = today.slice(0, 7) + '-01';
 
       const guestCounts = Object.keys(GUEST_PERCENT).map(Number);
-      $('priceRows').innerHTML = guestCounts.map(n => '<tr><th scope="row">' + guestText(n) + '</th><td>' + nightly(n) + ' lei</td></tr>').join('');
+      $('priceRows').innerHTML = guestCounts.map(n => '<tr><th scope="row">' + guestText(n) + '</th><td>' +
+        nightly('weekday', n) + ' lei</td><td>' + nightly('weekend', n) + ' lei</td></tr>').join('');
       $('calGuests').innerHTML = guestCounts.map(n => '<option value="' + n + '"' + (n === 2 ? ' selected' : '') + '>' +
         guestText(n) + '</option>').join('');
 
@@ -1250,7 +1251,11 @@
         if (end) {
           const nights = Math.round((toDate(end) - toDate(start)) / 864e5);
           const count = nights === 1 ? '1 night' : nights + ' nights';
-          const price = (nights * nightly(guests)).toLocaleString('en-GB') + ' lei';
+          let total = 0;
+          for (let s = start; s < end; s = addDays(s, 1)) {
+            total += nightly([5, 6].includes(toDate(s).getUTCDay()) ? 'weekend' : 'weekday', guests);
+          }
+          const price = total.toLocaleString('en-GB') + ' lei';
           text = long(start) + ' – ' + long(end) + ': ' + count + ', ' + guestText(guests) + ', total ' + price + '.';
           message = 'Hello! I would like to book the Grand Boulevard apartment: check-in ' + long(start) +
             ', check-out ' + long(end) + ' (' + count + '), ' + guestText(guests) + ', total ' + price + '. Is it available?';
