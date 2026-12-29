@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Static website for **Grand Boulevard Apartment**, a short-term rental in Piața Română, Bucharest. Deployed on GitHub Pages at `https://grandboulevardromana.com/`.
+Static website for **Grand Boulevard Apartment**, a short-term rental in Piața Romană, Bucharest. Deployed on GitHub Pages at `https://grandboulevardromana.com/`.
 
 No build step, no framework, no package manager — this is plain HTML, CSS, and vanilla JavaScript.
 
